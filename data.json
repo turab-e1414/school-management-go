@@ -1,0 +1,88 @@
+{
+  "students": [
+    {
+      "id": 1,
+      "name": "Sadia",
+      "class": 6,
+      "roll": 2,
+      "guardian": "Rahim",
+      "phone": "018"
+    },
+    {
+      "id": 2,
+      "name": "Bushra",
+      "class": 10,
+      "roll": 87,
+      "guardian": "Miraj",
+      "phone": "01980813247"
+    },
+    {
+      "id": 3,
+      "name": "shahriar khan ",
+      "class": 12,
+      "roll": 141,
+      "guardian": "salema khatun ",
+      "phone": "01716332210"
+    }
+  ],
+  "marks": [
+    {
+      "student_id": 2,
+      "subject": "Math ",
+      "score": 78
+    },
+    {
+      "student_id": 2,
+      "subject": "Bangla ",
+      "score": 87
+    }
+  ],
+  "attendance": [
+    {
+      "student_id": 2,
+      "date": "2026-12-01",
+      "present": true
+    },
+    {
+      "student_id": 2,
+      "date": "2026-12-03",
+      "present": true
+    },
+    {
+      "student_id": 2,
+      "date": "2026-12-02",
+      "present": true
+    },
+    {
+      "student_id": 2,
+      "date": "2026-12-06",
+      "present": false
+    },
+    {
+      "student_id": 2,
+      "date": "2026-11-30",
+      "present": false
+    },
+    {
+      "student_id": 2,
+      "date": "2026-11-29",
+      "present": true
+    },
+    {
+      "student_id": 2,
+      "date": "2026-11-26",
+      "present": true
+    }
+  ],
+  "fees": [
+    {
+      "student_id": 2,
+      "month": "December",
+      "amount": 1000,
+      "paid": false
+    }
+  ],
+  "notices": null,
+  "next_student_id": 4,
+  "next_notice_id": 1
+}

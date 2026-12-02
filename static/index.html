@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Management</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:#f1f5f9;color:#1e293b;display:flex;min-height:100vh}
+aside{width:230px;background:linear-gradient(180deg,#1e1b4b,#312e81);color:#fff;padding:22px 14px;position:fixed;top:0;bottom:0;display:flex;flex-direction:column}
+aside h1{font-size:19px;margin:0 8px 24px}
+aside h1 span{display:block;font-size:12px;font-weight:400;opacity:.7;margin-top:4px}
+nav a{display:block;padding:11px 14px;margin-bottom:6px;border-radius:10px;color:#c7d2fe;cursor:pointer;font-size:15px}
+nav a:hover{background:#ffffff1a}
+nav a.on{background:#6366f1;color:#fff}
+.keybox{margin-top:auto;font-size:12px;opacity:.9}
+.keybox input{width:100%;margin-top:6px;background:#ffffff1a;color:#fff;border:1px solid #ffffff33}
+main{margin-left:230px;flex:1;padding:24px 28px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.top h2{margin:0;font-size:26px}
+.top small{color:#64748b}
+.page{display:none}
+.page.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;margin-bottom:18px}
+.stat{border-radius:16px;padding:18px;color:#fff;box-shadow:0 6px 16px #0002}
+.stat b{display:block;font-size:30px;margin-top:6px}
+.s1{background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+.s2{background:linear-gradient(135deg,#f43f5e,#fb7185)}
+.s3{background:linear-gradient(135deg,#f59e0b,#fbbf24)}
+.s4{background:linear-gradient(135deg,#10b981,#34d399)}
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 10px #0000000d}
+.card h3{margin:0 0 14px;font-size:17px}
+input{width:100%;padding:10px 12px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;outline:none}
+input:focus{border-color:#6366f1;box-shadow:0 0 0 3px #6366f133}
+.row{display:flex;gap:8px}
+button{padding:10px 18px;border:none;border-radius:10px;background:#6366f1;color:#fff;font-size:14px;cursor:pointer}
+button:hover{background:#4f46e5}
+button.green{background:#10b981}
+button.red{background:#ef4444}
+button.gray{background:#64748b}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;background:#f8fafc;color:#64748b;padding:10px;font-weight:600}
+td{padding:10px;border-bottom:1px solid #f1f5f9}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.gA{background:#dcfce7;color:#15803d}
+.gB{background:#dbeafe;color:#1d4ed8}
+.gC{background:#fef3c7;color:#b45309}
+.gF{background:#fee2e2;color:#b91c1c}
+.bar{height:10px;background:#e2e8f0;border-radius:10px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:10px}
+.notice{border-left:5px solid #6366f1;background:#eef2ff;padding:12px 14px;border-radius:10px;margin-bottom:10px}
+.notice small{color:#64748b;margin-left:8px}
+.empty{color:#94a3b8;padding:12px 0}
+.head{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.avatar{width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#ec4899);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.tile{background:#f8fafc;border-radius:14px;padding:16px}
+.tile small{color:#64748b}
+.tile b{display:block;font-size:26px;margin-top:4px}
+#toast{position:fixed;bottom:24px;right:24px;background:#10b981;color:#fff;padding:12px 20px;border-radius:12px;opacity:0;transform:translateY(20px);transition:.3s;pointer-events:none;box-shadow:0 6px 16px #0003}
+#toast.show{opacity:1;transform:none}
+#toast.err{background:#ef4444}
+@media(max-width:800px){aside{display:none}main{margin-left:0}.tiles{grid-template-columns:1fr}}
+@media print{aside,.top,.noprint{display:none!important}main{margin:0;padding:0}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+
+<aside>
+<h1>School Manager<span>Powered by Go</span></h1>
+<nav>
+<a data-p="dash" onclick="go('dash')">Dashboard</a>
+<a data-p="students" onclick="go('students')">Students</a>
+<a data-p="entry" onclick="go('entry')">Marks & Attendance</a>
+<a data-p="report" onclick="go('report')">Report Card</a>
+<a data-p="fees" onclick="go('fees')">Fees</a>
+<a data-p="notices" onclick="go('notices')">Notices</a>
+</nav>
+<div class="keybox">Admin key<input id="key" type="password" value="school-secret"></div>
+</aside>
+
+<main>
+<div class="top"><div><h2 id="title"></h2><small id="today"></small></div></div>
+
+<section class="page" id="dash">
+<div class="stats">
+<div class="stat s1">Total Students<b id="st1">0</b></div>
+<div class="stat s2">Low Attendance<b id="st2">0</b></div>
+<div class="stat s3">Total Due Fees<b id="st3">0</b></div>
+<div class="stat s4">Notices<b id="st4">0</b></div>
+</div>
+<div class="grid">
+<div class="card">
+<h3>Class Toppers</h3>
+<div class="row"><input id="tclass" type="number" placeholder="Class number"><button onclick="showToppers()">Show</button></div>
+<div id="toppers"><div class="empty">Enter a class number</div></div>
+</div>
+<div class="card">
+<h3>Low Attendance Alert</h3>
+<div class="row"><input id="below" type="number" value="75"><button class="red" onclick="showLow()">Check</button></div>
+<div id="low"></div>
+</div>
+<div class="card">
+<h3>Latest Notices</h3>
+<div id="latest"></div>
+</div>
+</div>
+</section>
+
+<section class="page" id="students">
+<div class="grid">
+<div class="card">
+<h3>Add Student</h3>
+<input id="sname" placeholder="Full name">
+<div class="row"><input id="sclass" type="number" placeholder="Class"><input id="sroll" type="number" placeholder="Roll"></div>
+<input id="sguardian" placeholder="Guardian name">
+<input id="sphone" placeholder="Phone">
+<button onclick="addStudent()">Add Student</button>
+</div>
+<div class="card" style="grid-column:span 2">
+<h3>All Students</h3>
+<input id="search" placeholder="Search by name..." oninput="drawStudents()">
+<div id="studentTable"></div>
+</div>
+</div>
+</section>
+
+<section class="page" id="entry">
+<div class="grid">
+<div class="card">
+<h3>Add Marks</h3>
+<input id="mid" type="number" placeholder="Student ID">
+<input id="msub" placeholder="Subject">
+<input id="mscore" type="number" placeholder="Score (0-100)">
+<button onclick="addMark()">Save Mark</button>
+</div>
+<div class="card">
+<h3>Mark Attendance</h3>
+<input id="aid" type="number" placeholder="Student ID">
+<input id="adate" type="date">
+<div class="row"><button class="green" onclick="addAttendance(true)">Present</button><button class="red" onclick="addAttendance(false)">Absent</button></div>
+</div>
+</div>
+</section>
+
+<section class="page" id="report">
+<div class="card noprint" style="margin-bottom:18px">
+<div class="row"><input id="rid" type="number" placeholder="Student ID"><button onclick="showReport()">Show Report</button><button class="gray" onclick="window.print()">Print</button></div>
+</div>
+<div class="card" id="reportBox"><div class="empty">Enter a student ID to see the report card</div></div>
+</section>
+
+<section class="page" id="fees">
+<div class="grid">
+<div class="card">
+<h3>Manage Fees</h3>
+<input id="fid" type="number" placeholder="Student ID">
+<input id="fmonth" placeholder="Month (e.g. January)">
+<input id="famount" type="number" placeholder="Amount (Tk)">
+<div class="row"><button onclick="addFee()">Add Fee</button><button class="green" onclick="payFee()">Mark Paid</button></div>
+</div>
+</div>
+</section>
+
+<section class="page" id="notices">
+<div class="grid">
+<div class="card">
+<h3>Post Notice</h3>
+<input id="ntitle" placeholder="Title">
+<input id="nbody" placeholder="Message">
+<button onclick="addNotice()">Post</button>
+</div>
+<div class="card" style="grid-column:span 2">
+<h3>Notice Board</h3>
+<div id="noticeList"></div>
+</div>
+</div>
+</section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id)
+const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
+let students = []
+
+function toast(msg, bad) {
+  const t = $("toast")
+  t.textContent = msg
+  t.className = "show" + (bad ? " err" : "")
+  setTimeout(() => t.className = "", 2500)
+}
+
+async function api(path, method, body) {
+  const res = await fetch(path, {
+    method: method || "GET",
+    headers: { "X-Admin-Key": $("key").value },
+    body: body ? JSON.stringify(body) : undefined
+  })
+  const data = await res.json()
+  if (!res.ok) {
+    toast(data.error, true)
+    throw new Error(data.error)
+  }
+  return data
+}
+
+function table(head, rows) {
+  if (rows.length === 0) return "<div class='empty'>No data</div>"
+  let h = "<table><tr>" + head.map(x => "<th>" + x + "</th>").join("") + "</tr>"
+  rows.forEach(r => h += "<tr>" + r.map(x => "<td>" + x + "</td>").join("") + "</tr>")
+  return h + "</table>"
+}
+
+function badge(grade, point) {
+  const c = point >= 4 ? "gA" : point >= 2 ? "gB" : point > 0 ? "gC" : "gF"
+  return "<span class='badge " + c + "'>" + grade + "</span>"
+}
+
+function go(page) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("on"))
+  document.querySelectorAll("nav a").forEach(a => a.classList.remove("on"))
+  $(page).classList.add("on")
+  const link = document.querySelector("nav a[data-p='" + page + "']")
+  link.classList.add("on")
+  $("title").textContent = link.textContent
+  if (page === "dash") loadDash()
+  if (page === "students") loadStudents()
+  if (page === "notices") loadNotices()
+}
+
+async function loadDash() {
+  const s = await api("/stats")
+  $("st1").textContent = s.students
+  $("st2").textContent = s.low_attendance
+  $("st3").textContent = s.due_fees + " Tk"
+  $("st4").textContent = s.notices
+  showLow()
+  const list = await api("/notices")
+  $("latest").innerHTML = list.slice(0, 3).map(n =>
+    "<div class='notice'><b>" + esc(n.title) + "</b><small>" + n.date + "</small><br>" + esc(n.body) + "</div>"
+  ).join("") || "<div class='empty'>No notices</div>"
+}
+
+async function showToppers() {
+  const list = await api("/classes/" + $("tclass").value + "/toppers")
+  const medals = ["1st", "2nd", "3rd"]
+  $("toppers").innerHTML = table(["Rank", "Name", "Roll", "GPA"],
+    list.map((t, i) => [medals[i], esc(t.name), t.roll, "<b>" + t.gpa.toFixed(2) + "</b>"]))
+}
+
+async function showLow() {
+  const list = await api("/attendance/low?below=" + $("below").value)
+  $("low").innerHTML = table(["Name", "Class", "Roll", "Attendance"],
+    list.map(s => [esc(s.name), s.class, s.roll, "<span class='badge gF'>" + s.percent.toFixed(1) + "%</span>"]))
+}
+
+async function addStudent() {
+  await api("/students", "POST", {
+    name: $("sname").value,
+    class: +$("sclass").value,
+    roll: +$("sroll").value,
+    guardian: $("sguardian").value,
+    phone: $("sphone").value
+  })
+  toast("Student added")
+  ;["sname", "sclass", "sroll", "sguardian", "sphone"].forEach(id => $(id).value = "")
+  loadStudents()
+}
+
+async function loadStudents() {
+  students = await api("/students")
+  drawStudents()
+}
+
+function drawStudents() {
+  const q = $("search").value.toLowerCase()
+  const list = students.filter(s => s.name.toLowerCase().includes(q))
+  $("studentTable").innerHTML = table(["ID", "Name", "Class", "Roll", "Guardian", "Phone"],
+    list.map(s => [s.id, esc(s.name), s.class, s.roll, esc(s.guardian), esc(s.phone)]))
+}
+
+async function addMark() {
+  await api("/marks", "POST", {
+    student_id: +$("mid").value,
+    subject: $("msub").value,
+    score: +$("mscore").value
+  })
+  toast("Mark saved")
+}
+
+async function addAttendance(present) {
+  await api("/attendance", "POST", {
+    student_id: +$("aid").value,
+    date: $("adate").value,
+    present: present
+  })
+  toast("Attendance saved")
+}
+
+async function showReport() {
+  const r = await api("/students/" + $("rid").value + "/report")
+  const att = r.attendance_percent
+  const color = att < 75 ? "#ef4444" : "#10b981"
+  let h = "<div class='head'><div class='avatar'>" + esc(r.student.name[0]) + "</div><div>"
+  h += "<h3 style='margin:0'>" + esc(r.student.name) + "</h3>"
+  h += "<small>Class " + r.student.class + " | Roll " + r.student.roll + " | Guardian: " + esc(r.student.guardian) + "</small></div></div>"
+  h += table(["Subject", "Score", "Grade", "Point"],
+    r.lines.map(l => [esc(l.subject), l.score, badge(l.grade, l.point), l.point]))
+  h += "<div class='tiles'>"
+  h += "<div class='tile'><small>GPA</small><b>" + r.gpa.toFixed(2) + "</b></div>"
+  h += "<div class='tile'><small>Attendance</small><b style='color:" + color + "'>" + att.toFixed(1) + "%</b>"
+  h += "<div class='bar'><i style='width:" + att + "%;background:" + color + "'></i></div></div>"
+  h += "<div class='tile'><small>Due Fees</small><b>" + r.due_fees + " Tk</b></div>"
+  h += "</div>"
+  $("reportBox").innerHTML = h
+}
+
+async function addFee() {
+  await api("/fees", "POST", {
+    student_id: +$("fid").value,
+    month: $("fmonth").value,
+    amount: +$("famount").value
+  })
+  toast("Fee added")
+}
+
+async function payFee() {
+  await api("/fees/pay", "POST", {
+    student_id: +$("fid").value,
+    month: $("fmonth").value
+  })
+  toast("Marked as paid")
+}
+
+async function addNotice() {
+  await api("/notices", "POST", { title: $("ntitle").value, body: $("nbody").value })
+  toast("Notice posted")
+  $("ntitle").value = ""
+  $("nbody").value = ""
+  loadNotices()
+}
+
+async function loadNotices() {
+  const list = await api("/notices")
+  $("noticeList").innerHTML = list.map(n =>
+    "<div class='notice'><b>" + esc(n.title) + "</b><small>" + n.date + "</small><br>" + esc(n.body) + "</div>"
+  ).join("") || "<div class='empty'>No notices yet</div>"
+}
+
+$("today").textContent = new Date().toDateString()
+go("dash")
+</script>
+</body>
+</html>
