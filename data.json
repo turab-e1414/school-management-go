@@ -72,6 +72,11 @@
       "student_id": 2,
       "date": "2026-11-26",
       "present": true
+    },
+    {
+      "student_id": 2,
+      "date": "2026-12-09",
+      "present": true
     }
   ],
   "fees": [

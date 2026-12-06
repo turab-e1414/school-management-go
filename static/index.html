@@ -31,8 +31,8 @@ main{margin-left:230px;flex:1;padding:24px 28px}
 .s4{background:linear-gradient(135deg,#10b981,#34d399)}
 .card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 10px #0000000d}
 .card h3{margin:0 0 14px;font-size:17px}
-input{width:100%;padding:10px 12px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;outline:none}
-input:focus{border-color:#6366f1;box-shadow:0 0 0 3px #6366f133}
+input,select{width:100%;padding:10px 12px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;outline:none;background:#fff}
+input:focus,select:focus{border-color:#6366f1;box-shadow:0 0 0 3px #6366f133}
 .row{display:flex;gap:8px}
 button{padding:10px 18px;border:none;border-radius:10px;background:#6366f1;color:#fff;font-size:14px;cursor:pointer}
 button:hover{background:#4f46e5}
@@ -51,6 +51,12 @@ td{padding:10px;border-bottom:1px solid #f1f5f9}
 .bar i{display:block;height:100%;border-radius:10px}
 .notice{border-left:5px solid #6366f1;background:#eef2ff;padding:12px 14px;border-radius:10px;margin-bottom:10px}
 .notice small{color:#64748b;margin-left:8px}
+.class-selector{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-bottom:14px}
+.class-button{padding:9px 10px;background:#eef2ff;color:#4338ca}
+.class-button:hover,.class-button.active{background:#6366f1;color:#fff}
+.class-button span{display:block;font-size:12px;opacity:.8;margin-top:2px}
+.class-group{margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0}
+.class-group h4{margin:0 0 8px;color:#4338ca}
 .empty{color:#94a3b8;padding:12px 0}
 .head{display:flex;align-items:center;gap:16px;margin-bottom:18px}
 .avatar{width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#ec4899);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;font-weight:700}
@@ -113,7 +119,7 @@ td{padding:10px;border-bottom:1px solid #f1f5f9}
 <div class="card">
 <h3>Add Student</h3>
 <input id="sname" placeholder="Full name">
-<div class="row"><input id="sclass" type="number" placeholder="Class"><input id="sroll" type="number" placeholder="Roll"></div>
+<div class="row"><input id="sclass" type="number" min="1" max="12" placeholder="Class (1-12)"><input id="sroll" type="number" placeholder="Roll"></div>
 <input id="sguardian" placeholder="Guardian name">
 <input id="sphone" placeholder="Phone">
 <button onclick="addStudent()">Add Student</button>
@@ -121,6 +127,7 @@ td{padding:10px;border-bottom:1px solid #f1f5f9}
 <div class="card" style="grid-column:span 2">
 <h3>All Students</h3>
 <input id="search" placeholder="Search by name..." oninput="drawStudents()">
+<div id="classSelector" class="class-selector" aria-label="Select a class"></div>
 <div id="studentTable"></div>
 </div>
 </div>
@@ -185,6 +192,7 @@ td{padding:10px;border-bottom:1px solid #f1f5f9}
 const $ = id => document.getElementById(id)
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
 let students = []
+let selectedStudentClass = 0
 
 function toast(msg, bad) {
   const t = $("toast")
@@ -258,14 +266,20 @@ async function showLow() {
 }
 
 async function addStudent() {
+  const classNumber = +$("sclass").value
+  if (!Number.isInteger(classNumber) || classNumber < 1 || classNumber > 12) {
+    toast("Class must be between 1 and 12", true)
+    return
+  }
   await api("/students", "POST", {
     name: $("sname").value,
-    class: +$("sclass").value,
+    class: classNumber,
     roll: +$("sroll").value,
     guardian: $("sguardian").value,
     phone: $("sphone").value
   })
   toast("Student added")
+  selectedStudentClass = classNumber
   ;["sname", "sclass", "sroll", "sguardian", "sphone"].forEach(id => $(id).value = "")
   loadStudents()
 }
@@ -277,9 +291,34 @@ async function loadStudents() {
 
 function drawStudents() {
   const q = $("search").value.toLowerCase()
-  const list = students.filter(s => s.name.toLowerCase().includes(q))
-  $("studentTable").innerHTML = table(["ID", "Name", "Class", "Roll", "Guardian", "Phone"],
-    list.map(s => [s.id, esc(s.name), s.class, s.roll, esc(s.guardian), esc(s.phone)]))
+  const selectedClass = selectedStudentClass
+  $("classSelector").innerHTML = Array.from({length: 13}, (_, classNumber) => {
+    const count = classNumber === 0
+      ? students.length
+      : students.filter(s => s.class === classNumber).length
+    const label = classNumber === 0 ? "All classes" : "Class " + classNumber
+    const active = selectedClass === classNumber
+    return "<button type='button' class='class-button" + (active ? " active" : "") +
+      "' aria-pressed='" + active + "' onclick='selectStudentClass(" + classNumber + ")'>" +
+      label + "<span>" + count + " students</span></button>"
+  }).join("")
+  const list = students
+    .filter(s => s.name.toLowerCase().includes(q))
+    .filter(s => selectedClass === 0 || s.class === selectedClass)
+    .sort((a, b) => a.class - b.class || a.roll - b.roll || a.name.localeCompare(b.name))
+  const classes = selectedClass ? [selectedClass] : Array.from({length: 12}, (_, i) => i + 1)
+  $("studentTable").innerHTML = classes.map(classNumber => {
+    const classStudents = list.filter(s => s.class === classNumber)
+    return "<section class='class-group'><h4>Class " + classNumber + " (" + classStudents.length + " students)</h4>" +
+      table(["ID", "Name", "Roll", "Guardian", "Phone"],
+        classStudents.map(s => [s.id, esc(s.name), s.roll, esc(s.guardian), esc(s.phone)])) +
+      "</section>"
+  }).join("")
+}
+
+function selectStudentClass(classNumber) {
+  selectedStudentClass = classNumber
+  drawStudents()
 }
 
 async function addMark() {

@@ -69,7 +69,7 @@ func (s *Server) dueFees(id int) int {
 
 func (s *Server) addStudent(w http.ResponseWriter, r *http.Request) {
 	var st Student
-	if err := json.NewDecoder(r.Body).Decode(&st); err != nil || st.Name == "" || st.Class < 1 || st.Roll < 1 {
+	if err := json.NewDecoder(r.Body).Decode(&st); err != nil || st.Name == "" || st.Class < 1 || st.Class > 12 || st.Roll < 1 {
 		writeError(w, 400, "invalid student data")
 		return
 	}
@@ -89,15 +89,33 @@ func (s *Server) addStudent(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) listStudents(w http.ResponseWriter, r *http.Request) {
+	class := 0
+	if value := r.URL.Query().Get("class"); value != "" {
+		parsed, err := strconv.Atoi(value)
+		if err != nil || parsed < 1 || parsed > 12 {
+			writeError(w, http.StatusBadRequest, "class must be between 1 and 12")
+			return
+		}
+		class = parsed
+	}
+
 	s.store.mu.Lock()
 	defer s.store.mu.Unlock()
-	class, _ := strconv.Atoi(r.URL.Query().Get("class"))
 	out := []Student{}
 	for _, st := range s.store.Data.Students {
 		if class == 0 || st.Class == class {
 			out = append(out, st)
 		}
 	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Class != out[j].Class {
+			return out[i].Class < out[j].Class
+		}
+		if out[i].Roll != out[j].Roll {
+			return out[i].Roll < out[j].Roll
+		}
+		return out[i].Name < out[j].Name
+	})
 	writeJSON(w, 200, out)
 }
 
