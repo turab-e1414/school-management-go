@@ -59,6 +59,24 @@ td{padding:10px;border-bottom:1px solid #f1f5f9}
 .class-button span{display:block;font-size:12px;opacity:.8;margin-top:2px}
 .class-group{margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0}
 .class-group h4{margin:0 0 8px;color:#4338ca}
+.routine-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.routine-heading h3{margin:0}
+.routine-room{background:#eef2ff;color:#4338ca;padding:8px 12px;border-radius:10px;font-weight:600}
+.routine-legend{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.routine-legend-item{display:flex;align-items:center;gap:6px;background:#f8fafc;padding:6px 9px;border-radius:9px}
+.routine-legend-item small{color:#64748b}
+.routine-subject{display:inline-block;padding:7px 9px;border-radius:9px;font-size:13px;font-weight:600}
+.subject-bangla{background:#fce7f3;color:#9d174d}
+.subject-english{background:#dbeafe;color:#1d4ed8}
+.subject-math{background:#fef3c7;color:#92400e}
+.subject-general-science{background:#dcfce7;color:#166534}
+.subject-physics{background:#ede9fe;color:#6d28d9}
+.subject-chemistry{background:#cffafe;color:#0e7490}
+.subject-biology{background:#ffedd5;color:#c2410c}
+.routine-table-wrap{overflow-x:auto}
+.routine-table-wrap table{min-width:860px;table-layout:fixed}
+.routine-table-wrap th:first-child,.routine-table-wrap td:first-child{width:110px}
+.routine-table-wrap td:not(:first-child){text-align:center}
 .empty{color:#94a3b8;padding:12px 0}
 .head{display:flex;align-items:center;gap:16px;margin-bottom:18px}
 .avatar{width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#ec4899);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;font-weight:700}
@@ -80,6 +98,7 @@ td{padding:10px;border-bottom:1px solid #f1f5f9}
 <nav>
 <a data-p="dash" onclick="go('dash')">Dashboard</a>
 <a data-p="students" onclick="go('students')">Students</a>
+<a data-p="routine" onclick="go('routine')">Class Routine</a>
 <a data-p="entry" onclick="go('entry')">Marks & Attendance</a>
 <a data-p="report" onclick="go('report')">Report Card</a>
 <a data-p="fees" onclick="go('fees')">Fees</a>
@@ -134,6 +153,15 @@ td{padding:10px;border-bottom:1px solid #f1f5f9}
 <div id="studentTable"></div>
 </div>
 </div>
+</section>
+
+<section class="page" id="routine">
+<div class="card" style="margin-bottom:18px">
+<h3>Select Class</h3>
+<p>Sunday to Thursday · 10:00 AM to 2:00 PM · 1 hour per period. Classes 1–8 have General Science; Classes 9–12 have Physics, Chemistry and Biology.</p>
+<div id="routineClassSelector" class="class-selector" aria-label="Select class routine"></div>
+</div>
+<div class="card" id="routineDetails"></div>
 </section>
 
 <section class="page" id="entry">
@@ -215,7 +243,38 @@ const $ = id => document.getElementById(id)
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
 let students = []
 let selectedStudentClass = 0
+let selectedRoutineClass = 1
 let feeStatusFilter = "all"
+const routineDays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"]
+const routinePeriods = [
+  {label: "Period 1", time: "10:00 AM - 11:00 AM"},
+  {label: "Period 2", time: "11:00 AM - 12:00 PM"},
+  {label: "Period 3", time: "12:00 PM - 1:00 PM"},
+  {label: "Period 4", time: "1:00 PM - 2:00 PM"}
+]
+const juniorRoutine = [
+  ["Bangla", "English", "Math", "General Science"],
+  ["English", "General Science", "Bangla", "Math"],
+  ["General Science", "Math", "English", "Bangla"],
+  ["Math", "Bangla", "General Science", "English"],
+  ["Bangla", "English", "Math", "General Science"]
+]
+const seniorRoutine = [
+  ["Bangla", "English", "Math", "Physics"],
+  ["Chemistry", "Bangla", "English", "Biology"],
+  ["Math", "Physics", "Chemistry", "English"],
+  ["Biology", "Math", "Bangla", "English"],
+  ["Physics", "Chemistry", "Biology", "Bangla"]
+]
+const routineSubjectClasses = {
+  "Bangla": "subject-bangla",
+  "English": "subject-english",
+  "Math": "subject-math",
+  "General Science": "subject-general-science",
+  "Physics": "subject-physics",
+  "Chemistry": "subject-chemistry",
+  "Biology": "subject-biology"
+}
 
 function toast(msg, bad) {
   const t = $("toast")
@@ -259,6 +318,7 @@ function go(page) {
   $("title").textContent = link.textContent
   if (page === "dash") loadDash()
   if (page === "students") loadStudents()
+  if (page === "routine") drawRoutine()
   if (page === "fees") loadFees()
   if (page === "notices") loadNotices()
 }
@@ -366,6 +426,53 @@ function drawStudents() {
 function selectStudentClass(classNumber) {
   selectedStudentClass = classNumber
   drawStudents()
+}
+
+function drawRoutine() {
+  $("routineClassSelector").innerHTML = Array.from({length: 12}, (_, i) => i + 1)
+    .map(classNumber => {
+      const active = selectedRoutineClass === classNumber
+      return "<button type='button' class='class-button" + (active ? " active" : "") +
+        "' aria-pressed='" + active + "' onclick='selectRoutineClass(" + classNumber + ")'>" +
+        "Class " + classNumber + "</button>"
+    }).join("")
+
+  const roomNumber = 100 + selectedRoutineClass
+  const schedule = selectedRoutineClass <= 8 ? juniorRoutine : seniorRoutine
+  const subjects = selectedRoutineClass <= 8
+    ? ["Bangla", "English", "General Science", "Math"]
+    : ["Bangla", "English", "Physics", "Chemistry", "Biology", "Math"]
+  const weeklyCounts = {}
+  schedule.forEach(day => day.forEach(subject => {
+    weeklyCounts[subject] = (weeklyCounts[subject] || 0) + 1
+  }))
+  const legend = subjects.map(subject =>
+    "<span class='routine-legend-item'><span class='routine-subject " +
+    routineSubjectClasses[subject] + "'>" + subject + "</span><small>" +
+    weeklyCounts[subject] + " periods/week</small></span>"
+  ).join("")
+  const rows = routineDays.map((day, dayIndex) => [
+    day,
+    ...schedule[dayIndex].map(subject =>
+      "<span class='routine-subject " + routineSubjectClasses[subject] + "'>" +
+      subject + "</span>")
+  ])
+  $("routineDetails").innerHTML =
+    "<div class='routine-heading'><h3>Class " + selectedRoutineClass + " Routine</h3>" +
+    "<span class='routine-room'>Room " + roomNumber + "</span></div>" +
+    "<div class='routine-legend'>" + legend + "</div>" +
+    "<div class='routine-table-wrap'>" +
+    table(["Day", ...routinePeriods.map(period =>
+      period.label + "<br><small>" + period.time + "</small>")], rows) +
+    "</div>"
+}
+
+function selectRoutineClass(classNumber) {
+  if (!Number.isInteger(classNumber) || classNumber < 1 || classNumber > 12) {
+    return
+  }
+  selectedRoutineClass = classNumber
+  drawRoutine()
 }
 
 async function addMark() {
