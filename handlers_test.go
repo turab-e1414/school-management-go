@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"net/http/httptest"
 	"path/filepath"
 	"strconv"
@@ -41,5 +42,33 @@ func TestListStudentsSortsByClassThenRoll(t *testing.T) {
 	third := strings.Index(body, `"id":2`)
 	if first < 0 || second < 0 || third < 0 || !(first < second && second < third) {
 		t.Fatalf("students not sorted by class and roll: %s", body)
+	}
+}
+
+func TestStudentReportIncludesSortedAttendanceDates(t *testing.T) {
+	srv := &Server{store: NewStore(filepath.Join(t.TempDir(), "data.json"))}
+	srv.store.Data.Students = []Student{{ID: 1, Name: "Student", Class: 1, Roll: 1}}
+	srv.store.Data.Attendance = []Attendance{
+		{StudentID: 1, Date: "2026-12-03", Present: false},
+		{StudentID: 1, Date: "2026-11-28", Present: true},
+	}
+
+	req := httptest.NewRequest("GET", "/students/1/report", nil)
+	req.SetPathValue("id", "1")
+	rec := httptest.NewRecorder()
+	srv.report(rec, req)
+	if rec.Code != 200 {
+		t.Fatalf("expected status 200, got %d", rec.Code)
+	}
+
+	var report Report
+	if err := json.Unmarshal(rec.Body.Bytes(), &report); err != nil {
+		t.Fatalf("decode report: %v", err)
+	}
+	if len(report.Attendance) != 2 {
+		t.Fatalf("expected 2 attendance records, got %d", len(report.Attendance))
+	}
+	if report.Attendance[0].Date != "2026-11-28" || report.Attendance[1].Date != "2026-12-03" {
+		t.Fatalf("attendance dates are not sorted: %+v", report.Attendance)
 	}
 }

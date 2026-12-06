@@ -355,6 +355,9 @@ async function showReport() {
   h += "<small>Class " + r.student.class + " | Roll " + r.student.roll + " | Guardian: " + esc(r.student.guardian) + "</small></div></div>"
   h += table(["Subject", "Score", "Grade", "Point"],
     r.lines.map(l => [esc(l.subject), l.score, badge(l.grade, l.point), l.point]))
+  h += "<h4>Attendance history</h4>"
+  h += table(["Date", "Status"],
+    r.attendance.map(a => [esc(a.date), a.present ? "Present" : "Absent"]))
   h += "<div class='tiles'>"
   h += "<div class='tile'><small>GPA</small><b>" + r.gpa.toFixed(2) + "</b></div>"
   h += "<div class='tile'><small>Attendance</small><b style='color:" + color + "'>" + att.toFixed(1) + "%</b>"

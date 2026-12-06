@@ -251,6 +251,7 @@ type Report struct {
 	Lines             []ReportLine `json:"lines"`
 	GPA               float64      `json:"gpa"`
 	AttendancePercent float64      `json:"attendance_percent"`
+	Attendance        []Attendance `json:"attendance"`
 	DueFees           int          `json:"due_fees"`
 }
 
@@ -268,11 +269,19 @@ func (s *Server) report(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	marks := s.marksOf(id)
-	rep := Report{Student: st, Lines: []ReportLine{}}
+	rep := Report{Student: st, Lines: []ReportLine{}, Attendance: []Attendance{}}
 	for _, m := range marks {
 		g, p := gradeFor(m.Score)
 		rep.Lines = append(rep.Lines, ReportLine{m.Subject, m.Score, g, p})
 	}
+	for _, attendance := range s.store.Data.Attendance {
+		if attendance.StudentID == id {
+			rep.Attendance = append(rep.Attendance, attendance)
+		}
+	}
+	sort.Slice(rep.Attendance, func(i, j int) bool {
+		return rep.Attendance[i].Date < rep.Attendance[j].Date
+	})
 	rep.GPA = gpaFor(marks)
 	rep.AttendancePercent, _ = s.attendancePercent(id)
 	rep.DueFees = s.dueFees(id)
