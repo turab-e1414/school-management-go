@@ -51,6 +51,7 @@ td{padding:10px;border-bottom:1px solid #f1f5f9}
 .bar i{display:block;height:100%;border-radius:10px}
 .notice{border-left:5px solid #6366f1;background:#eef2ff;padding:12px 14px;border-radius:10px;margin-bottom:10px}
 .notice small{color:#64748b;margin-left:8px}
+#reportLookup{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:start}
 .class-selector{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-bottom:14px}
 .class-button{padding:9px 10px;background:#eef2ff;color:#4338ca}
 .class-button:hover,.class-button.active{background:#6366f1;color:#fff}
@@ -153,7 +154,20 @@ td{padding:10px;border-bottom:1px solid #f1f5f9}
 
 <section class="page" id="report">
 <div class="card noprint" style="margin-bottom:18px">
-<div class="row"><input id="rid" type="number" placeholder="Student ID"><button onclick="showReport()">Show Report</button><button class="gray" onclick="window.print()">Print</button></div>
+<h3>Find Report Card</h3>
+<p>Search by student ID, or use roll number with class. You can enter both to verify the student.</p>
+<div class="row" id="reportLookup">
+<input id="rid" type="number" min="1" placeholder="Student ID (optional)">
+<input id="rroll" type="number" min="1" placeholder="Roll number (optional)">
+<select id="rclass" aria-label="Class for roll number">
+<option value="">Select class for roll</option>
+<option value="1">Class 1</option><option value="2">Class 2</option><option value="3">Class 3</option>
+<option value="4">Class 4</option><option value="5">Class 5</option><option value="6">Class 6</option>
+<option value="7">Class 7</option><option value="8">Class 8</option><option value="9">Class 9</option>
+<option value="10">Class 10</option><option value="11">Class 11</option><option value="12">Class 12</option>
+</select>
+<button onclick="showReport()">Show Report</button><button class="gray" onclick="window.print()">Print</button>
+</div>
 </div>
 <div class="card" id="reportBox"><div class="empty">Enter a student ID to see the report card</div></div>
 </section>
@@ -347,7 +361,24 @@ async function addAttendance(present) {
 }
 
 async function showReport() {
-  const r = await api("/students/" + $("rid").value + "/report")
+  const studentID = $("rid").value.trim()
+  const roll = $("rroll").value.trim()
+  const classNumber = $("rclass").value
+  if (!studentID && (!roll || !classNumber)) {
+    toast("Enter a student ID or both roll number and class", true)
+    return
+  }
+  if (Boolean(roll) !== Boolean(classNumber)) {
+    toast("Select the class for the roll number", true)
+    return
+  }
+  const params = new URLSearchParams()
+  if (studentID) params.set("student_id", studentID)
+  if (roll) {
+    params.set("roll", roll)
+    params.set("class", classNumber)
+  }
+  const r = await api("/reports/student?" + params.toString())
   const att = r.attendance_percent
   const color = att < 75 ? "#ef4444" : "#10b981"
   let h = "<div class='head'><div class='avatar'>" + esc(r.student.name[0]) + "</div><div>"

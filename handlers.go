@@ -268,6 +268,59 @@ func (s *Server) report(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 404, "student not found")
 		return
 	}
+	writeJSON(w, 200, s.buildReport(st))
+}
+
+func (s *Server) lookupReport(w http.ResponseWriter, r *http.Request) {
+	query := r.URL.Query()
+	studentID, err := parseOptionalPositiveInt(query.Get("student_id"))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "student_id must be a positive number")
+		return
+	}
+	roll, err := parseOptionalPositiveInt(query.Get("roll"))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "roll must be a positive number")
+		return
+	}
+	class, err := parseOptionalPositiveInt(query.Get("class"))
+	if err != nil || class > 12 {
+		writeError(w, http.StatusBadRequest, "class must be between 1 and 12")
+		return
+	}
+	if studentID == 0 && (roll == 0 || class == 0) || (roll == 0) != (class == 0) {
+		writeError(w, http.StatusBadRequest, "provide a student ID or both roll number and class")
+		return
+	}
+
+	s.store.mu.Lock()
+	defer s.store.mu.Unlock()
+	for _, st := range s.store.Data.Students {
+		if studentID != 0 && st.ID != studentID {
+			continue
+		}
+		if roll != 0 && (st.Roll != roll || st.Class != class) {
+			continue
+		}
+		writeJSON(w, http.StatusOK, s.buildReport(st))
+		return
+	}
+	writeError(w, http.StatusNotFound, "student not found; check the ID, roll, and class")
+}
+
+func parseOptionalPositiveInt(value string) (int, error) {
+	if value == "" {
+		return 0, nil
+	}
+	n, err := strconv.Atoi(value)
+	if err != nil || n < 1 {
+		return 0, strconv.ErrSyntax
+	}
+	return n, nil
+}
+
+func (s *Server) buildReport(st Student) Report {
+	id := st.ID
 	marks := s.marksOf(id)
 	rep := Report{Student: st, Lines: []ReportLine{}, Attendance: []Attendance{}}
 	for _, m := range marks {
@@ -285,7 +338,7 @@ func (s *Server) report(w http.ResponseWriter, r *http.Request) {
 	rep.GPA = gpaFor(marks)
 	rep.AttendancePercent, _ = s.attendancePercent(id)
 	rep.DueFees = s.dueFees(id)
-	writeJSON(w, 200, rep)
+	return rep
 }
 
 func (s *Server) lowAttendance(w http.ResponseWriter, r *http.Request) {

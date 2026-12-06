@@ -72,3 +72,44 @@ func TestStudentReportIncludesSortedAttendanceDates(t *testing.T) {
 		t.Fatalf("attendance dates are not sorted: %+v", report.Attendance)
 	}
 }
+
+func TestLookupReportByIDOrClassAndRoll(t *testing.T) {
+	srv := &Server{store: NewStore(filepath.Join(t.TempDir(), "data.json"))}
+	srv.store.Data.Students = []Student{
+		{ID: 1, Name: "Class Six Student", Class: 6, Roll: 2},
+		{ID: 2, Name: "Class Ten Student", Class: 10, Roll: 2},
+	}
+
+	tests := []struct {
+		name       string
+		query      string
+		wantStatus int
+		wantID     int
+	}{
+		{name: "by student ID", query: "student_id=1", wantStatus: 200, wantID: 1},
+		{name: "by class and roll", query: "roll=2&class=10", wantStatus: 200, wantID: 2},
+		{name: "ID and roll must match", query: "student_id=1&roll=2&class=10", wantStatus: 404},
+		{name: "roll requires class", query: "roll=2", wantStatus: 400},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			req := httptest.NewRequest("GET", "/reports/student?"+test.query, nil)
+			rec := httptest.NewRecorder()
+			srv.lookupReport(rec, req)
+			if rec.Code != test.wantStatus {
+				t.Fatalf("expected status %d, got %d: %s", test.wantStatus, rec.Code, rec.Body.String())
+			}
+			if test.wantStatus != 200 {
+				return
+			}
+			var report Report
+			if err := json.Unmarshal(rec.Body.Bytes(), &report); err != nil {
+				t.Fatalf("decode report: %v", err)
+			}
+			if report.Student.ID != test.wantID {
+				t.Fatalf("expected report for student %d, got %d", test.wantID, report.Student.ID)
+			}
+		})
+	}
+}

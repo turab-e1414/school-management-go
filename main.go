@@ -26,6 +26,7 @@ func main() {
 	mux.HandleFunc("POST /students", srv.addStudent)
 	mux.HandleFunc("GET /students", srv.listStudents)
 	mux.HandleFunc("POST /admin/reload", srv.reloadData)
+	mux.HandleFunc("GET /reports/student", srv.lookupReport)
 	mux.HandleFunc("GET /students/{id}", srv.getStudent)
 	mux.HandleFunc("GET /students/{id}/report", srv.report)
 	mux.HandleFunc("POST /marks", srv.addMark)
