@@ -17643,7 +17643,7 @@
                      "student_id":  10,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  11,
@@ -17703,7 +17703,7 @@
                      "student_id":  20,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  21,
@@ -17763,7 +17763,7 @@
                      "student_id":  30,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  31,
@@ -17823,7 +17823,7 @@
                      "student_id":  40,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  41,
@@ -17883,7 +17883,7 @@
                      "student_id":  50,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  51,
@@ -17943,7 +17943,7 @@
                      "student_id":  60,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  61,
@@ -18003,7 +18003,7 @@
                      "student_id":  70,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  71,
@@ -18063,7 +18063,7 @@
                      "student_id":  80,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  81,
@@ -18123,7 +18123,7 @@
                      "student_id":  90,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  91,
@@ -18183,7 +18183,7 @@
                      "student_id":  100,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  101,
@@ -18243,7 +18243,7 @@
                      "student_id":  110,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  111,
@@ -18303,7 +18303,7 @@
                      "student_id":  120,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  121,
@@ -18363,7 +18363,7 @@
                      "student_id":  130,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  131,
@@ -18423,7 +18423,7 @@
                      "student_id":  140,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  141,
@@ -18483,7 +18483,7 @@
                      "student_id":  150,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  151,
@@ -18543,7 +18543,7 @@
                      "student_id":  160,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  161,
@@ -18603,7 +18603,7 @@
                      "student_id":  170,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  171,
@@ -18663,7 +18663,7 @@
                      "student_id":  180,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  181,
@@ -18723,7 +18723,7 @@
                      "student_id":  190,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  191,
@@ -18783,7 +18783,7 @@
                      "student_id":  200,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  201,
@@ -18843,7 +18843,7 @@
                      "student_id":  210,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  211,
@@ -18903,7 +18903,7 @@
                      "student_id":  220,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  221,
@@ -18963,7 +18963,7 @@
                      "student_id":  230,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  231,
@@ -19023,7 +19023,7 @@
                      "student_id":  240,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  241,
@@ -19083,7 +19083,7 @@
                      "student_id":  250,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  251,
@@ -19143,7 +19143,7 @@
                      "student_id":  260,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  261,
@@ -19203,7 +19203,7 @@
                      "student_id":  270,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  271,
@@ -19263,7 +19263,7 @@
                      "student_id":  280,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  281,
@@ -19323,7 +19323,7 @@
                      "student_id":  290,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  291,
@@ -19383,7 +19383,7 @@
                      "student_id":  300,
                      "month":  "December",
                      "amount":  1000,
-                     "paid":  false
+                     "paid":  true
                  },
                  {
                      "student_id":  301,

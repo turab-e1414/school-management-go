@@ -32,6 +32,7 @@ func main() {
 	mux.HandleFunc("POST /marks", srv.addMark)
 	mux.HandleFunc("POST /attendance", srv.markAttendance)
 	mux.HandleFunc("GET /attendance/low", srv.lowAttendance)
+	mux.HandleFunc("GET /fees", srv.listFees)
 	mux.HandleFunc("POST /fees", srv.addFee)
 	mux.HandleFunc("POST /fees/pay", srv.payFee)
 	mux.HandleFunc("GET /classes/{class}/toppers", srv.toppers)

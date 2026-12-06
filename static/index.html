@@ -29,6 +29,7 @@ main{margin-left:230px;flex:1;padding:24px 28px}
 .s2{background:linear-gradient(135deg,#f43f5e,#fb7185)}
 .s3{background:linear-gradient(135deg,#f59e0b,#fbbf24)}
 .s4{background:linear-gradient(135deg,#10b981,#34d399)}
+.s5{background:linear-gradient(135deg,#0ea5e9,#38bdf8)}
 .card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 10px #0000000d}
 .card h3{margin:0 0 14px;font-size:17px}
 input,select{width:100%;padding:10px 12px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;outline:none;background:#fff}
@@ -96,6 +97,7 @@ td{padding:10px;border-bottom:1px solid #f1f5f9}
 <div class="stat s2">Low Attendance<b id="st2">0</b></div>
 <div class="stat s3">Total Due Fees<b id="st3">0</b></div>
 <div class="stat s4">Notices<b id="st4">0</b></div>
+<div class="stat s5">Paid Fees<b id="st5">0</b></div>
 </div>
 <div class="grid">
 <div class="card">
@@ -181,6 +183,12 @@ td{padding:10px;border-bottom:1px solid #f1f5f9}
 <input id="famount" type="number" placeholder="Amount (Tk)">
 <div class="row"><button onclick="addFee()">Add Fee</button><button class="green" onclick="payFee()">Mark Paid</button></div>
 </div>
+<div class="card" style="grid-column:span 2">
+<h3>Fee Status</h3>
+<div id="feeSummary" class="row"></div>
+<div class="row"><button class="gray" onclick="loadFees()">Refresh</button></div>
+<div id="feeList"></div>
+</div>
 </div>
 </section>
 
@@ -207,6 +215,7 @@ const $ = id => document.getElementById(id)
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
 let students = []
 let selectedStudentClass = 0
+let feeStatusFilter = "all"
 
 function toast(msg, bad) {
   const t = $("toast")
@@ -250,6 +259,7 @@ function go(page) {
   $("title").textContent = link.textContent
   if (page === "dash") loadDash()
   if (page === "students") loadStudents()
+  if (page === "fees") loadFees()
   if (page === "notices") loadNotices()
 }
 
@@ -259,6 +269,7 @@ async function loadDash() {
   $("st2").textContent = s.low_attendance
   $("st3").textContent = s.due_fees + " Tk"
   $("st4").textContent = s.notices
+  $("st5").textContent = s.paid_fees + " Tk"
   showLow()
   const list = await api("/notices")
   $("latest").innerHTML = list.slice(0, 3).map(n =>
@@ -301,6 +312,21 @@ async function addStudent() {
 async function loadStudents() {
   students = await api("/students")
   drawStudents()
+}
+
+async function loadFees(filter) {
+  if (filter) feeStatusFilter = filter
+  const list = await api("/fees")
+  const paidCount = list.filter(f => f.paid).length
+  const dueCount = list.length - paidCount
+  $("feeSummary").innerHTML =
+    "<button class='gray' onclick=\"loadFees('all')\">All: " + list.length + "</button>" +
+    "<button class='green' onclick=\"loadFees('paid')\">Paid: " + paidCount + "</button>" +
+    "<button class='red' onclick=\"loadFees('due')\">Due: " + dueCount + "</button>"
+  const visible = list.filter(f => feeStatusFilter === "all" || (feeStatusFilter === "paid" ? f.paid : !f.paid))
+  $("feeList").innerHTML = table(["ID", "Student", "Class", "Roll", "Month", "Amount (Tk)", "Status"],
+    visible.map(f => [f.student_id, esc(f.student_name), f.class, f.roll, esc(f.month), f.amount,
+      f.paid ? "<span class='badge gA'>Paid</span>" : "<span class='badge gF'>Due</span>"]))
 }
 
 async function reloadData() {
@@ -404,6 +430,7 @@ async function addFee() {
     month: $("fmonth").value,
     amount: +$("famount").value
   })
+  await loadFees()
   toast("Fee added")
 }
 
@@ -412,6 +439,7 @@ async function payFee() {
     student_id: +$("fid").value,
     month: $("fmonth").value
   })
+  await loadFees()
   toast("Marked as paid")
 }
 

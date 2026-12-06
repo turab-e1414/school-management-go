@@ -113,3 +113,65 @@ func TestLookupReportByIDOrClassAndRoll(t *testing.T) {
 		})
 	}
 }
+
+func TestListFeesShowsStudentAndPaymentStatus(t *testing.T) {
+	srv := &Server{store: NewStore(filepath.Join(t.TempDir(), "data.json"))}
+	srv.store.Data.Students = []Student{{ID: 1, Name: "Student", Class: 4, Roll: 2}}
+	srv.store.Data.Fees = []Fee{
+		{StudentID: 1, Month: "December", Amount: 1000, Paid: true},
+		{StudentID: 1, Month: "January", Amount: 1000, Paid: false},
+	}
+
+	req := httptest.NewRequest("GET", "/fees", nil)
+	rec := httptest.NewRecorder()
+	srv.listFees(rec, req)
+	if rec.Code != 200 {
+		t.Fatalf("expected status 200, got %d", rec.Code)
+	}
+
+	var rows []struct {
+		StudentName string `json:"student_name"`
+		Month       string `json:"month"`
+		Paid        bool   `json:"paid"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &rows); err != nil {
+		t.Fatalf("decode fee list: %v", err)
+	}
+	if len(rows) != 2 {
+		t.Fatalf("unexpected fee list: %+v", rows)
+	}
+	paidByMonth := make(map[string]bool, len(rows))
+	for _, row := range rows {
+		if row.StudentName != "Student" {
+			t.Fatalf("fee row is missing student name: %+v", row)
+		}
+		paidByMonth[row.Month] = row.Paid
+	}
+	if paidByMonth["December"] != true || paidByMonth["January"] != false {
+		t.Fatalf("unexpected fee payment statuses: %+v", paidByMonth)
+	}
+}
+
+func TestStatsIncludesPaidFeeTotal(t *testing.T) {
+	srv := &Server{store: NewStore(filepath.Join(t.TempDir(), "data.json"))}
+	srv.store.Data.Students = []Student{{ID: 1, Name: "Student", Class: 1, Roll: 1}}
+	srv.store.Data.Fees = []Fee{
+		{StudentID: 1, Month: "December", Amount: 1000, Paid: true},
+		{StudentID: 1, Month: "January", Amount: 500, Paid: false},
+	}
+
+	req := httptest.NewRequest("GET", "/stats", nil)
+	rec := httptest.NewRecorder()
+	srv.stats(rec, req)
+	if rec.Code != 200 {
+		t.Fatalf("expected status 200, got %d", rec.Code)
+	}
+
+	var stats map[string]int
+	if err := json.Unmarshal(rec.Body.Bytes(), &stats); err != nil {
+		t.Fatalf("decode stats: %v", err)
+	}
+	if stats["paid_fees"] != 1000 || stats["due_fees"] != 500 {
+		t.Fatalf("unexpected fee totals: %+v", stats)
+	}
+}

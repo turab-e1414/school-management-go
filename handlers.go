@@ -217,6 +217,55 @@ func (s *Server) addFee(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 201, f)
 }
 
+func (s *Server) listFees(w http.ResponseWriter, r *http.Request) {
+	s.store.mu.Lock()
+	defer s.store.mu.Unlock()
+
+	type feeRow struct {
+		StudentID   int    `json:"student_id"`
+		StudentName string `json:"student_name"`
+		Class       int    `json:"class"`
+		Roll        int    `json:"roll"`
+		Month       string `json:"month"`
+		Amount      int    `json:"amount"`
+		Paid        bool   `json:"paid"`
+	}
+
+	students := make(map[int]Student, len(s.store.Data.Students))
+	for _, student := range s.store.Data.Students {
+		students[student.ID] = student
+	}
+
+	out := make([]feeRow, 0, len(s.store.Data.Fees))
+	for _, fee := range s.store.Data.Fees {
+		student, ok := students[fee.StudentID]
+		if !ok {
+			log.Printf("fee record references unknown student id %d", fee.StudentID)
+			writeError(w, http.StatusInternalServerError, "fee record references an unknown student")
+			return
+		}
+		out = append(out, feeRow{
+			StudentID:   student.ID,
+			StudentName: student.Name,
+			Class:       student.Class,
+			Roll:        student.Roll,
+			Month:       fee.Month,
+			Amount:      fee.Amount,
+			Paid:        fee.Paid,
+		})
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Class != out[j].Class {
+			return out[i].Class < out[j].Class
+		}
+		if out[i].Roll != out[j].Roll {
+			return out[i].Roll < out[j].Roll
+		}
+		return out[i].Month < out[j].Month
+	})
+	writeJSON(w, http.StatusOK, out)
+}
+
 func (s *Server) payFee(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		StudentID int    `json:"student_id"`
@@ -435,17 +484,23 @@ func (s *Server) listNotices(w http.ResponseWriter, r *http.Request) {
 func (s *Server) stats(w http.ResponseWriter, r *http.Request) {
 	s.store.mu.Lock()
 	defer s.store.mu.Unlock()
-	due, low := 0, 0
+	due, paid, low := 0, 0, 0
 	for _, st := range s.store.Data.Students {
 		due += s.dueFees(st.ID)
 		if p, has := s.attendancePercent(st.ID); has && p < 75 {
 			low++
 		}
 	}
+	for _, fee := range s.store.Data.Fees {
+		if fee.Paid {
+			paid += fee.Amount
+		}
+	}
 	writeJSON(w, 200, map[string]int{
 		"students":       len(s.store.Data.Students),
 		"low_attendance": low,
 		"due_fees":       due,
+		"paid_fees":      paid,
 		"notices":        len(s.store.Data.Notices),
 	})
 }
