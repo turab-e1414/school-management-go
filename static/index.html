@@ -126,7 +126,7 @@ td{padding:10px;border-bottom:1px solid #f1f5f9}
 </div>
 <div class="card" style="grid-column:span 2">
 <h3>All Students</h3>
-<input id="search" placeholder="Search by name..." oninput="drawStudents()">
+<div class="row"><input id="search" placeholder="Search by name..." oninput="drawStudents()"><button class="gray" onclick="reloadData()">Reload data.json</button></div>
 <div id="classSelector" class="class-selector" aria-label="Select a class"></div>
 <div id="studentTable"></div>
 </div>
@@ -287,6 +287,13 @@ async function addStudent() {
 async function loadStudents() {
   students = await api("/students")
   drawStudents()
+}
+
+async function reloadData() {
+  await api("/admin/reload", "POST")
+  await loadStudents()
+  await loadDash()
+  toast("Latest data.json loaded")
 }
 
 function drawStudents() {

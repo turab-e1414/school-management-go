@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"sync"
 )
@@ -25,6 +26,25 @@ func (s *Store) load() {
 		return
 	}
 	json.Unmarshal(b, &s.Data)
+}
+
+func (s *Store) reload() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	b, err := os.ReadFile(s.path)
+	if err != nil {
+		return err
+	}
+	var data *Database
+	if err := json.Unmarshal(b, &data); err != nil {
+		return err
+	}
+	if data == nil {
+		return errors.New("data file must contain a JSON object")
+	}
+	s.Data = *data
+	return nil
 }
 
 func (s *Store) save() error {

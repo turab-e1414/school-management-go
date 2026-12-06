@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"sort"
 	"strconv"
@@ -65,6 +66,15 @@ func (s *Server) dueFees(id int) int {
 		}
 	}
 	return due
+}
+
+func (s *Server) reloadData(w http.ResponseWriter, r *http.Request) {
+	if err := s.store.reload(); err != nil {
+		log.Printf("reload data file %q: %v", s.store.path, err)
+		writeError(w, http.StatusInternalServerError, "could not reload data.json; check that it contains valid JSON")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"message": "data.json reloaded"})
 }
 
 func (s *Server) addStudent(w http.ResponseWriter, r *http.Request) {
