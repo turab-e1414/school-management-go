@@ -409,7 +409,7 @@ async function showReport() {
   const color = att < 75 ? "#ef4444" : "#10b981"
   let h = "<div class='head'><div class='avatar'>" + esc(r.student.name[0]) + "</div><div>"
   h += "<h3 style='margin:0'>" + esc(r.student.name) + "</h3>"
-  h += "<small>Class " + r.student.class + " | Roll " + r.student.roll + " | Guardian: " + esc(r.student.guardian) + "</small></div></div>"
+  h += "<small>Student ID " + r.student.id + " | Class " + r.student.class + " | Roll " + r.student.roll + " | Guardian: " + esc(r.student.guardian) + "</small></div></div>"
   h += table(["Subject", "Score", "Grade", "Point"],
     r.lines.map(l => [esc(l.subject), l.score, badge(l.grade, l.point), l.point]))
   h += "<h4>Attendance history</h4>"
