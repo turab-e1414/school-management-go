@@ -2,12 +2,91 @@ package main
 
 import (
 	"encoding/json"
+	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
 )
+
+func TestAdminLoginAuthorizesAdminRoutes(t *testing.T) {
+	srv := &Server{store: NewStore(filepath.Join(t.TempDir(), "data.json"))}
+	loginReq := httptest.NewRequest("POST", "/login", strings.NewReader(
+		`{"username":"admin","password":"12345"}`,
+	))
+	loginRec := httptest.NewRecorder()
+	srv.login(loginRec, loginReq)
+	if loginRec.Code != 200 {
+		t.Fatalf("expected admin login status 200, got %d: %s", loginRec.Code, loginRec.Body.String())
+	}
+
+	protected := srv.adminOnly(http.HandlerFunc(srv.stats))
+	req := httptest.NewRequest("GET", "/stats", nil)
+	req.AddCookie(loginRec.Result().Cookies()[0])
+	rec := httptest.NewRecorder()
+	protected.ServeHTTP(rec, req)
+	if rec.Code != 200 {
+		t.Fatalf("expected admin route status 200, got %d: %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestStudentLoginPortalOnlyReturnsTheirOwnRecords(t *testing.T) {
+	srv := &Server{store: NewStore(filepath.Join(t.TempDir(), "data.json"))}
+	srv.store.Data.Students = []Student{
+		{ID: 1, Name: "Student One", Class: 4, Roll: 2},
+		{ID: 2, Name: "Student Two", Class: 4, Roll: 3},
+	}
+	srv.store.Data.Marks = []Mark{
+		{StudentID: 1, Subject: "Math", Score: 90},
+		{StudentID: 2, Subject: "Math", Score: 10},
+	}
+	srv.store.Data.Fees = []Fee{
+		{StudentID: 1, Month: "December", Amount: 1000, Paid: false},
+		{StudentID: 2, Month: "December", Amount: 2000, Paid: true},
+	}
+	srv.store.Data.Notices = []Notice{{ID: 1, Title: "Holiday"}}
+
+	loginReq := httptest.NewRequest("POST", "/login", strings.NewReader(
+		`{"username":"student","password":"09876","class":4,"roll":2}`,
+	))
+	loginRec := httptest.NewRecorder()
+	srv.login(loginRec, loginReq)
+	if loginRec.Code != 200 {
+		t.Fatalf("expected student login status 200, got %d: %s", loginRec.Code, loginRec.Body.String())
+	}
+
+	portal := srv.studentOnly(http.HandlerFunc(srv.studentPortal))
+	req := httptest.NewRequest("GET", "/student/portal", nil)
+	req.AddCookie(loginRec.Result().Cookies()[0])
+	rec := httptest.NewRecorder()
+	portal.ServeHTTP(rec, req)
+	if rec.Code != 200 {
+		t.Fatalf("expected student portal status 200, got %d: %s", rec.Code, rec.Body.String())
+	}
+	var response struct {
+		Report Report `json:"report"`
+		Fees   []Fee  `json:"fees"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &response); err != nil {
+		t.Fatalf("decode portal response: %v", err)
+	}
+	if response.Report.Student.ID != 1 || len(response.Report.Lines) != 1 || response.Report.Lines[0].Score != 90 {
+		t.Fatalf("portal returned records for the wrong student: %+v", response.Report)
+	}
+	if len(response.Fees) != 1 || response.Fees[0].StudentID != 1 || response.Fees[0].Amount != 1000 {
+		t.Fatalf("portal returned fees for another student: %+v", response.Fees)
+	}
+
+	adminRoute := srv.adminOnly(http.HandlerFunc(srv.stats))
+	adminReq := httptest.NewRequest("GET", "/stats", nil)
+	adminReq.AddCookie(loginRec.Result().Cookies()[0])
+	adminRec := httptest.NewRecorder()
+	adminRoute.ServeHTTP(adminRec, adminReq)
+	if adminRec.Code != 401 {
+		t.Fatalf("expected student to be denied admin route, got %d", adminRec.Code)
+	}
+}
 
 func TestAddStudentRejectsClassesOutsideOneToTwelve(t *testing.T) {
 	srv := &Server{store: NewStore(filepath.Join(t.TempDir(), "data.json"))}

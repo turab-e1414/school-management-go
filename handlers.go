@@ -6,11 +6,14 @@ import (
 	"net/http"
 	"sort"
 	"strconv"
+	"sync"
 	"time"
 )
 
 type Server struct {
-	store *Store
+	store    *Store
+	authMu   sync.Mutex
+	sessions map[string]authSession
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

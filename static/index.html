@@ -7,14 +7,46 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:#f1f5f9;color:#1e293b;display:flex;min-height:100vh}
+body.student-mode{overflow:hidden}
+body:not(.authenticated) aside,body:not(.authenticated) main{visibility:hidden}
+#loginScreen,#studentPortal{position:fixed;inset:0;display:none;overflow-y:auto}
+#loginScreen{z-index:20;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 12% 10%,#6366f155,transparent 35%),radial-gradient(ellipse at 90% 90%,#06b6d455,transparent 34%),linear-gradient(135deg,#0f172a,#1e1b4b 55%,#312e81)}
+#loginScreen.on{display:flex}
+#studentPortal.on{display:block}
+.login-card{width:min(100%,460px);padding:38px;background:#fff;border:1px solid #ffffff80;border-radius:24px;box-shadow:0 24px 80px #02061766}
+.brand-mark{width:54px;height:54px;border-radius:17px;background:linear-gradient(135deg,#4f46e5,#8b5cf6);color:#fff;display:grid;place-items:center;font-size:25px;font-weight:800;box-shadow:0 10px 24px #4f46e544}
+.login-card h1{font-size:27px;margin:20px 0 5px;color:#0f172a}
+.login-card>p{margin:0 0 24px;color:#64748b}
+.login-card label{display:block;font-size:13px;font-weight:700;color:#334155;margin:14px 0 7px}
+.login-card input,.login-card select{margin:0;padding:12px 13px}
+.login-card button{width:100%;margin-top:16px;padding:12px;font-weight:700}
+.login-hint{margin-top:18px;padding:12px;border-radius:12px;background:#f8fafc;color:#64748b;font-size:12px}
+#loginMessage{min-height:18px;margin-top:12px;color:#dc2626;font-size:13px}
+#studentPortal{z-index:10;background:#f1f5f9}
+.portal-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px max(22px,calc((100vw - 1200px)/2));background:linear-gradient(110deg,#1e1b4b,#3730a3 65%,#4f46e5);color:white}
+.portal-top h1{margin:0;font-size:22px}
+.portal-top p{margin:5px 0 0;color:#c7d2fe}
+.portal-content{max-width:1200px;margin:auto;padding:26px 22px 48px}
+.portal-welcome{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}
+.portal-welcome h2{margin:0 0 5px;font-size:24px}
+.portal-welcome p{margin:0;color:#64748b}
+.portal-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:18px}
+.portal-metric{background:white;border-radius:16px;padding:20px;box-shadow:0 3px 14px #0f172a0b;border:1px solid #e8edf5}
+.portal-metric small{color:#64748b;font-weight:600}
+.portal-metric b{display:block;margin-top:7px;font-size:27px;color:#1e1b4b}
+.portal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.portal-grid .card{min-width:0}
+.portal-grid .wide{grid-column:1/-1}
+#studentRoutine .routine-table-wrap table{min-width:760px}
+@media(max-width:700px){.login-card{padding:27px 22px}.portal-top{padding:18px}.portal-content{padding:20px 14px 36px}.portal-welcome{align-items:flex-start;flex-direction:column}.portal-grid{grid-template-columns:1fr}.portal-grid .wide{grid-column:auto}.portal-top h1{font-size:19px}}
 aside{width:230px;background:linear-gradient(180deg,#1e1b4b,#312e81);color:#fff;padding:22px 14px;position:fixed;top:0;bottom:0;display:flex;flex-direction:column}
 aside h1{font-size:19px;margin:0 8px 24px}
 aside h1 span{display:block;font-size:12px;font-weight:400;opacity:.7;margin-top:4px}
 nav a{display:block;padding:11px 14px;margin-bottom:6px;border-radius:10px;color:#c7d2fe;cursor:pointer;font-size:15px}
 nav a:hover{background:#ffffff1a}
 nav a.on{background:#6366f1;color:#fff}
-.keybox{margin-top:auto;font-size:12px;opacity:.9}
-.keybox input{width:100%;margin-top:6px;background:#ffffff1a;color:#fff;border:1px solid #ffffff33}
+.keybox{margin-top:auto}
+.keybox button{width:100%;background:#ffffff1a;border:1px solid #ffffff33;text-align:left}
 main{margin-left:230px;flex:1;padding:24px 28px}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
 .top h2{margin:0;font-size:26px}
@@ -89,9 +121,231 @@ td{padding:10px;border-bottom:1px solid #f1f5f9}
 #toast.err{background:#ef4444}
 @media(max-width:800px){aside{display:none}main{margin-left:0}.tiles{grid-template-columns:1fr}}
 @media print{aside,.top,.noprint{display:none!important}main{margin:0;padding:0}.card{box-shadow:none}}
+
+:root{color-scheme:light;--ink:#17243a;--muted:#718096;--line:#e7edf5;--brand:#4f46e5;--brand-dark:#302b75;--surface:#fff;--canvas:#f5f7fb}
+body{font-family:Inter,"Segoe UI",Arial,sans-serif;background:var(--canvas);color:var(--ink)}
+aside{width:252px;padding:27px 16px;background:linear-gradient(180deg,#171b3b 0%,#202657 55%,#292c65 100%);box-shadow:8px 0 30px #17243a0d}
+aside h1{display:flex;align-items:center;gap:12px;margin:0 10px 35px;font-size:17px;letter-spacing:-.3px}
+aside h1:before{content:"S";width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#818cf8,#6366f1);box-shadow:0 7px 18px #6366f155;font-size:18px}
+aside h1 span{font-size:11px;letter-spacing:.3px;color:#aab3d2}
+nav{display:grid;gap:5px}
+nav a{display:flex;align-items:center;gap:12px;padding:12px 13px;margin:0;border-radius:11px;color:#b9c3e3;font-size:13px;font-weight:600;transition:background .18s,color .18s,transform .18s}
+nav a:before{content:"";width:7px;height:7px;border-radius:3px;background:#818db7;transition:background .18s}
+nav a:hover{background:#ffffff12;color:white;transform:translateX(2px)}
+nav a.on{background:linear-gradient(100deg,#625cf4,#514be1);color:white;box-shadow:0 7px 18px #514be144}
+nav a.on:before{background:#fff;box-shadow:0 0 0 4px #ffffff25}
+.keybox button{padding:11px 13px;color:#e0e7ff;font-size:13px}
+main{margin-left:252px;padding:32px clamp(20px,3vw,48px);max-width:1800px}
+.top{margin-bottom:28px}
+.top h2{color:#17243a;font-size:26px;letter-spacing:-.8px}
+.top small{color:var(--muted)}
+.top>small{padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#4f46e5;font-size:12px;font-weight:700}
+.stats{gap:15px;margin-bottom:22px}
+.stat{position:relative;min-height:118px;padding:20px 21px;border:1px solid #ffffff44;border-radius:18px;box-shadow:0 8px 24px #17243a10;font-size:13px;font-weight:600;overflow:hidden}
+.stat:after{content:"";position:absolute;right:-20px;top:-35px;width:104px;height:104px;border:1px solid #ffffff35;border-radius:50%;box-shadow:0 0 0 14px #ffffff0c,0 0 0 29px #ffffff09}
+.stat b{font-size:29px;font-weight:750;letter-spacing:-.8px}
+.s1{background:linear-gradient(130deg,#4f46e5,#7771f5)}
+.s2{background:linear-gradient(130deg,#e34c68,#f47e91)}
+.s3{background:linear-gradient(130deg,#d88b13,#f0b443)}
+.s4{background:linear-gradient(130deg,#079574,#34b890)}
+.s5{background:linear-gradient(130deg,#087eae,#36a8d4)}
+.grid{gap:18px}
+.card{border:1px solid var(--line);border-radius:17px;padding:22px;box-shadow:0 5px 20px #17243a07;transition:box-shadow .2s,transform .2s}
+.card h3{color:#25334a;font-size:15px;font-weight:700;letter-spacing:-.15px}
+.card>p{color:var(--muted);font-size:13px;line-height:1.6}
+input,select{border-color:#dce4ef;border-radius:10px;padding:11px 12px;color:#26344a;transition:border-color .18s,box-shadow .18s}
+input::placeholder{color:#a1adbd}
+button{border-radius:10px;background:var(--brand);font-weight:650;transition:transform .16s,background .16s,box-shadow .16s}
+button:hover{background:#4338ca;box-shadow:0 5px 14px #4f46e533;transform:translateY(-1px)}
+button.green{background:#0e9b78}
+button.red{background:#dc4e63}
+button.gray{background:#53627b}
+table{border:1px solid #edf1f6;border-radius:11px;overflow:hidden}
+th{padding:11px 12px;background:#f6f8fc;color:#68778d;font-size:11px;letter-spacing:.45px;text-transform:uppercase}
+td{padding:11px 12px;color:#35435a}
+tr:last-child td{border-bottom:0}
+.notice{border-left:3px solid #6862ee;background:#f4f4ff;border-radius:8px 12px 12px 8px;padding:14px 15px;line-height:1.55}
+.class-button{border:1px solid #e4e8fb;border-radius:10px;background:#f5f6ff;color:#4d4bc2}
+.class-button:hover,.class-button.active{background:#514be1;color:#fff}
+.routine-room{background:#f0f1ff;color:#514be1}
+#loginScreen{align-items:flex-start;background:radial-gradient(ellipse at 9% 12%,#818cf844,transparent 34%),radial-gradient(ellipse at 92% 91%,#2dd4bf2e,transparent 35%),linear-gradient(135deg,#11182d,#1d2551 58%,#302b75)}
+#loginScreen .login-card{margin:auto}
+.login-card{display:grid;grid-template-columns:.9fr 1.1fr;width:min(100%,980px);padding:0;overflow:hidden;border:1px solid #ffffff66;border-radius:27px;box-shadow:0 35px 100px #070d225e}
+.login-visual{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;min-height:520px;padding:52px;background:linear-gradient(150deg,#252d66,#39368d 58%,#4c42a2);color:white;overflow:hidden}
+.login-visual:before,.login-visual:after{content:"";position:absolute;z-index:-1;border:1px solid #ffffff23;border-radius:50%}
+.login-visual:before{width:370px;height:370px;right:-155px;top:-105px;box-shadow:0 0 0 28px #ffffff09,0 0 0 58px #ffffff07}
+.login-visual:after{width:250px;height:250px;left:-125px;bottom:-105px;box-shadow:0 0 0 24px #ffffff08}
+.brand-mark{width:47px;height:47px;border-radius:14px;background:#ffffff1a;border:1px solid #ffffff45;color:white;font-size:19px;box-shadow:0 8px 22px #11183b30}
+.login-visual .eyebrow,.login-heading .eyebrow{font-size:10px;font-weight:800;letter-spacing:1.7px}
+.login-visual .eyebrow{margin:48px 0 14px;color:#c5caff}
+.login-visual h1{margin:0;color:#fff;font-size:35px;line-height:1.18;letter-spacing:-1.1px}
+.login-visual h1 em{color:#bfc3ff;font-style:normal}
+.login-visual .visual-copy{max-width:320px;margin:18px 0 0;color:#d1d5ee;font-size:14px;line-height:1.75}
+.visual-foot{display:flex;align-items:center;gap:9px;margin-top:auto;padding-top:38px;color:#d0d5f0;font-size:12px}
+.visual-foot i{width:8px;height:8px;border-radius:50%;background:#48d6b1;box-shadow:0 0 0 4px #48d6b122}
+.login-content{padding:56px 58px 38px}
+.login-heading{margin-bottom:24px}
+.login-heading .eyebrow{margin:0 0 9px;color:#6964dc}
+.login-heading h2{margin:0;color:#18243a;font-size:25px;letter-spacing:-.7px}
+.login-heading small{display:block;margin-top:7px;color:#8490a2}
+.login-card label{margin:13px 0 6px;color:#46536a;font-size:12px}
+.login-card input,.login-card select{padding:12px 13px}
+.login-card button{margin-top:11px;padding:13px}
+.login-hint{margin-top:15px;background:#f4f6fb;color:#728097;line-height:1.55}
+#loginMessage{margin:5px 0 0}
+#studentPortal{background:#f5f7fb}
+.portal-top{position:relative;padding:19px max(24px,calc((100vw - 1180px)/2));background:linear-gradient(105deg,#171b3b,#222a61 60%,#363389);box-shadow:0 7px 25px #18224722}
+.portal-brand{display:flex;align-items:center;gap:12px}
+.portal-brand-mark{width:39px;height:39px;display:grid;place-items:center;border:1px solid #ffffff44;border-radius:12px;background:#ffffff16;font-weight:800}
+.portal-top h1{font-size:17px;letter-spacing:-.2px}
+.portal-top p{color:#c3cae8;font-size:11px;letter-spacing:.4px}
+.portal-top button{flex-shrink:0;border:1px solid #ffffff38;background:#ffffff13;color:#fff;font-size:12px;white-space:nowrap}
+.portal-top button:hover{background:#ffffff25}
+.portal-content{max-width:1220px;padding:28px 26px 52px}
+.portal-welcome{position:relative;min-height:112px;padding:22px 24px;border:1px solid #e8edf5;border-radius:18px;background:linear-gradient(105deg,#fff,#fbfcff);box-shadow:0 5px 20px #17243a06}
+.portal-welcome h2{color:#1e2b42;font-size:23px;letter-spacing:-.65px}
+.portal-welcome p{font-size:13px}
+.portal-welcome:after{content:"STUDENT ACCOUNT";align-self:center;padding:8px 11px;border:1px solid #e4e7ff;border-radius:999px;background:#f3f3ff;color:#5953cc;font-size:10px;font-weight:800;letter-spacing:.7px;white-space:nowrap}
+.portal-cards{gap:14px;margin:0 0 19px}
+.portal-metric{position:relative;min-height:112px;padding:19px 18px;border:1px solid #e8edf5;border-radius:16px;box-shadow:0 5px 18px #17243a07;overflow:hidden}
+.portal-metric:before{display:block;margin-bottom:10px;font-size:10px;font-weight:800;letter-spacing:1px;color:#818da1}
+.portal-metric:nth-child(1):before{content:"ACADEMIC"}
+.portal-metric:nth-child(2):before{content:"ATTENDANCE"}
+.portal-metric:nth-child(3):before{content:"FINANCE"}
+.portal-metric:nth-child(4):before{content:"PAYMENT"}
+.portal-metric b{margin-top:0;font-size:25px;letter-spacing:-.6px}
+.portal-metric:nth-child(1) b{color:#4f46e5}
+.portal-metric:nth-child(2) b{color:#0b8d70}
+.portal-metric:nth-child(3) b{color:#d27818}
+.portal-metric:nth-child(4) b{color:#31415d;font-size:21px}
+.portal-grid{gap:16px}
+.portal-grid .card{border-radius:16px;padding:20px}
+.portal-grid .card h3{display:flex;align-items:center;gap:10px}
+.portal-grid .card h3:before{content:"";width:4px;height:17px;border-radius:5px;background:#5b56e7}
+.portal-grid .wide h3:before{background:#0e9b78}
+.portal-grid .card:nth-last-child(2) h3:before{background:#e2a33d}
+.portal-grid .card:last-child h3:before{background:#3e9cca}
+#studentRoutine .routine-heading h3{display:block}
+.badge{padding:4px 9px}
+#toast{z-index:30}
+@media(max-width:900px){
+  .login-card{width:min(100%,760px);grid-template-columns:.8fr 1.2fr}
+  .login-visual{padding:38px}
+  .login-content{padding:42px 38px 30px}
+  .login-visual h1{font-size:29px}
+}
+@media(max-width:800px){
+  body{display:block}
+  aside{display:flex;position:sticky;top:0;bottom:auto;z-index:8;width:100%;height:auto;flex-direction:row;align-items:center;gap:12px;padding:9px 13px}
+  aside h1{flex:0 0 auto;gap:8px;margin:0;font-size:13px}
+  aside h1:before{width:32px;height:32px;border-radius:10px}
+  aside h1 span{display:none}
+  nav{display:flex;flex:1;min-width:0;gap:3px;overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav a{flex:0 0 auto;padding:9px 10px;font-size:11px}
+  nav a:before{display:none}
+  nav a:hover{transform:none}
+  .keybox{flex:0 0 auto;margin:0}
+  .keybox button{padding:8px 10px;font-size:11px}
+  main{width:100%;margin:0;padding:23px 20px}
+}
+@media(max-width:620px){
+  .login-card{grid-template-columns:1fr;width:min(100%,440px);border-radius:22px}
+  .login-visual{min-height:0;padding:24px 26px 20px}
+  .login-visual .eyebrow{margin:18px 0 8px}
+  .login-visual h1{font-size:24px}
+  .login-visual .visual-copy{margin-top:9px;font-size:12px}
+  .visual-foot{display:none}
+  .login-content{padding:25px 26px 26px}
+  .login-heading{margin-bottom:17px}
+  .login-heading h2{font-size:22px}
+  .top{align-items:flex-start}
+  .top h2{font-size:22px}
+  .top>small{font-size:10px;padding:7px 9px}
+  main{padding:19px 14px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .stat{min-height:100px;padding:15px;border-radius:14px;font-size:11px}
+  .stat b{font-size:24px}
+  .grid{grid-template-columns:1fr}
+  .grid>.card[style*="span 2"]{grid-column:auto!important}
+  .row{flex-wrap:wrap}
+  .row>*{min-width:0}
+  .portal-top{padding:15px 16px}
+  .portal-content{padding:18px 13px 34px}
+  .portal-welcome{align-items:flex-start;flex-direction:column;gap:13px;padding:18px}
+  .portal-welcome:after{align-self:flex-start}
+  .portal-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .portal-metric{min-height:102px;padding:15px}
+  .portal-metric b{font-size:22px}
+  .portal-metric:nth-child(4) b{font-size:17px}
+  .portal-grid{grid-template-columns:1fr;gap:12px}
+  .portal-grid .wide{grid-column:auto}
+  .portal-grid .card{padding:16px}
+  .tiles{grid-template-columns:1fr}
+}
+@media(max-width:380px){
+  aside{gap:7px;padding:8px}
+  aside h1{font-size:0}
+  aside h1:before{font-size:15px}
+  nav a{padding:8px;font-size:10px}
+  .keybox button{padding:7px}
+}
+@media(max-height:560px) and (min-width:621px){
+  .login-visual{min-height:0;padding:24px 30px}
+  .login-visual .eyebrow{margin:24px 0 10px}
+  .login-visual h1{font-size:28px}
+  .login-content{padding-top:18px;padding-bottom:14px}
+  .login-heading{margin-bottom:8px}
+  .login-card label{margin:6px 0 3px}
+  .login-card input,.login-card select{padding:10px 12px}
+  .login-card button{margin-top:5px;padding:10px}
+  .login-hint{margin-top:6px;padding:8px;font-size:11px}
+}
+@media print{
+  aside,.top,.noprint,#loginScreen{display:none!important}
+  main{margin:0;padding:0;max-width:none}
+  .card{box-shadow:none}
+}
 </style>
 </head>
 <body>
+
+<div id="loginScreen" class="on">
+  <form class="login-card" onsubmit="login(event)">
+    <section class="login-visual">
+      <div class="brand-mark">S</div>
+      <p class="eyebrow">ACADEMIC MANAGEMENT</p>
+      <h1>Everything your school needs,<br><em>all in one place.</em></h1>
+      <p class="visual-copy">A simpler way to stay connected with school life, learning, and student progress.</p>
+      <div class="visual-foot"><i></i> Private and secure school access</div>
+    </section>
+    <section class="login-content">
+      <div class="login-heading">
+        <p class="eyebrow">PORTAL ACCESS</p>
+        <h2>Sign in to your account</h2>
+        <small>Choose your portal and enter your credentials.</small>
+      </div>
+      <label for="loginRole">Portal</label>
+      <select id="loginRole" onchange="toggleStudentLoginFields()">
+        <option value="admin">Admin portal</option>
+        <option value="student">Student portal</option>
+      </select>
+      <label for="loginUsername">Username</label>
+      <input id="loginUsername" autocomplete="username" required placeholder="Enter your username">
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Enter your password">
+      <div id="studentLoginFields" hidden>
+        <label for="loginClass">Class</label>
+        <select id="loginClass"><option value="">Select your class</option></select>
+        <label for="loginRoll">Roll number</label>
+        <input id="loginRoll" type="number" min="1" placeholder="Enter your roll number">
+      </div>
+      <div id="loginMessage" role="alert"></div>
+      <button type="submit">Sign in securely</button>
+      <div class="login-hint">Students: use your assigned class and roll number to view your own records.</div>
+    </section>
+  </form>
+</div>
 
 <aside>
 <h1>School Manager<span>Powered by Go</span></h1>
@@ -104,11 +358,11 @@ td{padding:10px;border-bottom:1px solid #f1f5f9}
 <a data-p="fees" onclick="go('fees')">Fees</a>
 <a data-p="notices" onclick="go('notices')">Notices</a>
 </nav>
-<div class="keybox">Admin key<input id="key" type="password" value="school-secret"></div>
+<div class="keybox"><button onclick="logout()">↪ &nbsp; Sign out</button></div>
 </aside>
 
 <main>
-<div class="top"><div><h2 id="title"></h2><small id="today"></small></div></div>
+<div class="top"><div><h2 id="title"></h2><small id="today"></small></div><small>Administrator</small></div>
 
 <section class="page" id="dash">
 <div class="stats">
@@ -238,6 +492,29 @@ td{padding:10px;border-bottom:1px solid #f1f5f9}
 
 <div id="toast"></div>
 
+<section id="studentPortal" aria-label="Student portal">
+  <header class="portal-top">
+    <div class="portal-brand"><div class="portal-brand-mark">S</div><div><h1>School Manager</h1><p>STUDENT PORTAL · YOUR LEARNING, AT A GLANCE</p></div></div>
+    <button class="gray" onclick="logout()">Sign out</button>
+  </header>
+  <div class="portal-content">
+    <div class="portal-welcome"><div><h2 id="portalStudentName">Welcome</h2><p id="portalStudentInfo"></p></div></div>
+    <div class="portal-cards">
+      <div class="portal-metric"><small>Academic GPA</small><b id="portalGPA">—</b></div>
+      <div class="portal-metric"><small>Attendance</small><b id="portalAttendance">—</b></div>
+      <div class="portal-metric"><small>Fees due</small><b id="portalDue">—</b></div>
+      <div class="portal-metric"><small>Fee payments</small><b id="portalFeeSummary">—</b></div>
+    </div>
+    <div class="portal-grid">
+      <div class="card"><h3>Results</h3><div id="portalResults"></div></div>
+      <div class="card"><h3>Attendance record</h3><div id="portalAttendanceList"></div></div>
+      <div class="card wide"><h3>Class routine</h3><div id="studentRoutine"></div></div>
+      <div class="card"><h3>Fee status</h3><div id="portalFees"></div></div>
+      <div class="card"><h3>Notice board</h3><div id="portalNotices"></div></div>
+    </div>
+  </div>
+</section>
+
 <script>
 const $ = id => document.getElementById(id)
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
@@ -286,7 +563,7 @@ function toast(msg, bad) {
 async function api(path, method, body) {
   const res = await fetch(path, {
     method: method || "GET",
-    headers: { "X-Admin-Key": $("key").value },
+    headers: body ? { "Content-Type": "application/json" } : {},
     body: body ? JSON.stringify(body) : undefined
   })
   const data = await res.json()
@@ -565,8 +842,115 @@ async function loadNotices() {
   ).join("") || "<div class='empty'>No notices yet</div>"
 }
 
+function toggleStudentLoginFields() {
+  const isStudent = $("loginRole").value === "student"
+  $("studentLoginFields").hidden = !isStudent
+  $("loginUsername").value = isStudent ? "student" : "admin"
+  $("loginPassword").value = ""
+}
+
+async function login(event) {
+  event.preventDefault()
+  $("loginMessage").textContent = ""
+  const request = {
+    username: $("loginUsername").value.trim(),
+    password: $("loginPassword").value
+  }
+  if ($("loginRole").value === "student") {
+    request.class = Number($("loginClass").value)
+    request.roll = Number($("loginRoll").value)
+  }
+  try {
+    const res = await fetch("/login", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(request)
+    })
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error || "Unable to sign in")
+    $("loginScreen").classList.remove("on")
+    document.body.classList.add("authenticated")
+    $("loginPassword").value = ""
+    if (data.role === "student") {
+      await openStudentPortal()
+    } else {
+      $("studentPortal").classList.remove("on")
+      go("dash")
+    }
+  } catch (error) {
+    if (document.body.classList.contains("authenticated")) {
+      document.body.classList.remove("authenticated")
+      document.body.classList.remove("student-mode")
+      $("studentPortal").classList.remove("on")
+      $("loginScreen").classList.add("on")
+    }
+    $("loginMessage").textContent = error.message
+  }
+}
+
+async function openStudentPortal() {
+  const res = await fetch("/student/portal")
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.error || "Unable to load student portal")
+  const r = data.report
+  document.body.classList.add("student-mode")
+  $("studentPortal").classList.add("on")
+  $("portalStudentName").textContent = "Welcome, " + r.student.name
+  $("portalStudentInfo").textContent = "Class " + r.student.class + " · Roll " + r.student.roll
+  $("portalGPA").textContent = r.gpa.toFixed(2)
+  $("portalAttendance").textContent = r.attendance_percent.toFixed(1) + "%"
+  $("portalDue").textContent = r.due_fees + " Tk"
+  const paidCount = data.fees.filter(f => f.paid).length
+  const dueCount = data.fees.length - paidCount
+  $("portalFeeSummary").textContent = paidCount + " paid · " + dueCount + " due"
+  $("portalResults").innerHTML = table(["Subject", "Score", "Grade"],
+    r.lines.map(line => [esc(line.subject), line.score, badge(line.grade, line.point)]))
+  $("portalAttendanceList").innerHTML = table(["Date", "Status"],
+    r.attendance.map(item => [esc(item.date), item.present
+      ? "<span class='badge gA'>Present</span>" : "<span class='badge gF'>Absent</span>"]))
+  $("portalFees").innerHTML = table(["Month", "Amount", "Status"],
+    data.fees.map(fee => [esc(fee.month), fee.amount + " Tk", fee.paid
+      ? "<span class='badge gA'>Paid</span>" : "<span class='badge gF'>Due</span>"]))
+  $("portalNotices").innerHTML = data.notices.map(notice =>
+    "<div class='notice'><b>" + esc(notice.title) + "</b><small>" + esc(notice.date) +
+    "</small><br>" + esc(notice.body) + "</div>"
+  ).join("") || "<div class='empty'>No notices yet</div>"
+  selectedRoutineClass = r.student.class
+  drawRoutine()
+  $("studentRoutine").innerHTML = $("routineDetails").innerHTML
+}
+
+async function logout() {
+  await fetch("/logout", {method: "POST"})
+  document.body.classList.remove("authenticated")
+  document.body.classList.remove("student-mode")
+  $("studentPortal").classList.remove("on")
+  $("loginScreen").classList.add("on")
+  $("loginPassword").value = ""
+  $("loginMessage").textContent = ""
+}
+
 $("today").textContent = new Date().toDateString()
-go("dash")
+for (let classNumber = 1; classNumber <= 12; classNumber++) {
+  $("loginClass").add(new Option("Class " + classNumber, String(classNumber)))
+}
+toggleStudentLoginFields()
+fetch("/session").then(async res => {
+  if (!res.ok) return
+  const session = await res.json()
+  $("loginScreen").classList.remove("on")
+  document.body.classList.add("authenticated")
+  if (session.role === "student") {
+    try {
+      await openStudentPortal()
+    } catch (error) {
+      await logout()
+      $("loginMessage").textContent = error.message
+    }
+    return
+  }
+  go("dash")
+}).catch(() => {})
 </script>
 </body>
 </html>
