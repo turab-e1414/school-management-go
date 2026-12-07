@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"net/http"
+	"os"
 	"time"
 )
 
@@ -33,9 +34,11 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 
 	session := authSession{expiresAt: time.Now().Add(sessionLifetime)}
 	switch {
-	case req.Username == "admin" && req.Password == "12345":
+	case req.Username == loginCredential("ADMIN_USERNAME", "admin") &&
+		req.Password == loginCredential("ADMIN_PASSWORD", "12345"):
 		session.role = "admin"
-	case req.Username == "student" && req.Password == "09876":
+	case req.Username == loginCredential("STUDENT_USERNAME", "student") &&
+		req.Password == loginCredential("STUDENT_PASSWORD", "09876"):
 		if req.Class < 1 || req.Class > 12 || req.Roll < 1 {
 			writeError(w, http.StatusBadRequest, "enter a valid class and roll number")
 			return
@@ -76,6 +79,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		Value:    token,
 		Path:     "/",
 		HttpOnly: true,
+		Secure:   os.Getenv("COOKIE_SECURE") == "true",
 		SameSite: http.SameSiteStrictMode,
 		MaxAge:   int(sessionLifetime.Seconds()),
 	})
@@ -153,10 +157,21 @@ func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 		Value:    "",
 		Path:     "/",
 		HttpOnly: true,
+		Secure:   os.Getenv("COOKIE_SECURE") == "true",
 		SameSite: http.SameSiteStrictMode,
 		MaxAge:   -1,
 	})
 	writeJSON(w, http.StatusOK, map[string]string{"message": "logged out"})
+}
+
+func loginCredential(key, fallback string) string {
+	if value := os.Getenv(key); value != "" {
+		return value
+	}
+	if os.Getenv("APP_ENV") == "production" {
+		return ""
+	}
+	return fallback
 }
 
 func (s *Server) studentPortal(w http.ResponseWriter, r *http.Request) {

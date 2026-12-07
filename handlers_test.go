@@ -88,6 +88,24 @@ func TestStudentLoginPortalOnlyReturnsTheirOwnRecords(t *testing.T) {
 	}
 }
 
+func TestLoginDoesNotUseDemoCredentialsInProduction(t *testing.T) {
+	t.Setenv("APP_ENV", "production")
+	t.Setenv("ADMIN_USERNAME", "")
+	t.Setenv("ADMIN_PASSWORD", "")
+	t.Setenv("STUDENT_USERNAME", "")
+	t.Setenv("STUDENT_PASSWORD", "")
+
+	srv := &Server{store: NewStore(filepath.Join(t.TempDir(), "data.json"))}
+	req := httptest.NewRequest("POST", "/login", strings.NewReader(
+		`{"username":"admin","password":"12345"}`,
+	))
+	rec := httptest.NewRecorder()
+	srv.login(rec, req)
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("expected production login without credentials to be denied, got %d", rec.Code)
+	}
+}
+
 func TestAddStudentRejectsClassesOutsideOneToTwelve(t *testing.T) {
 	srv := &Server{store: NewStore(filepath.Join(t.TempDir(), "data.json"))}
 

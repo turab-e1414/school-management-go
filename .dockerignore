@@ -1,0 +1,4 @@
+.git
+.gitignore
+data.json
+**/*_test.go

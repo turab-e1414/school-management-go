@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"path/filepath"
 	"sync"
 )
 
@@ -17,6 +18,45 @@ func NewStore(path string) *Store {
 	s := &Store{path: path}
 	s.load()
 	return s
+}
+
+func initializeDataFile(path, seedPath string) error {
+	if _, err := os.Stat(path); err == nil {
+		return nil
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+		return err
+	}
+	if seedPath != "" {
+		b, err := os.ReadFile(seedPath)
+		if err != nil {
+			return err
+		}
+		var data *Database
+		if err := json.Unmarshal(b, &data); err != nil {
+			return err
+		}
+		if data == nil {
+			return errors.New("seed data file must contain a JSON object")
+		}
+		return os.WriteFile(path, b, 0600)
+	}
+	data := Database{
+		Students:      []Student{},
+		Marks:         []Mark{},
+		Attendance:    []Attendance{},
+		Fees:          []Fee{},
+		Notices:       []Notice{},
+		NextStudentID: 1,
+		NextNoticeID:  1,
+	}
+	b, err := json.MarshalIndent(data, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, b, 0600)
 }
 
 func (s *Store) load() {

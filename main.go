@@ -3,10 +3,18 @@ package main
 import (
 	"log"
 	"net/http"
+	"os"
+	"strconv"
 )
 
 func main() {
-	srv := &Server{store: NewStore("data.json")}
+	dataPath := os.Getenv("DATA_FILE")
+	if dataPath == "" {
+		dataPath = "data.json"
+	} else if err := initializeDataFile(dataPath, os.Getenv("SEED_DATA_FILE")); err != nil {
+		log.Fatalf("initialize data file %q: %v", dataPath, err)
+	}
+	srv := &Server{store: NewStore(dataPath)}
 
 	mux := http.NewServeMux()
 	mux.Handle("/", http.FileServer(http.Dir("static")))
@@ -33,6 +41,15 @@ func main() {
 	mux.Handle("GET /notices", srv.adminOnly(http.HandlerFunc(srv.listNotices)))
 	mux.Handle("GET /stats", srv.adminOnly(http.HandlerFunc(srv.stats)))
 
-	log.Println("server running at http://localhost:8080")
-	log.Fatal(http.ListenAndServe("127.0.0.1:8080", mux))
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	portNumber, err := strconv.Atoi(port)
+	if err != nil || portNumber < 1 || portNumber > 65535 {
+		log.Fatalf("invalid PORT %q: expected a number between 1 and 65535", port)
+	}
+
+	log.Printf("server listening on port %s", port)
+	log.Fatal(http.ListenAndServe(":"+port, mux))
 }
